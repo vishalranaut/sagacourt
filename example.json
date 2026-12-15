@@ -1,0 +1,19 @@
+{
+  "saga": "demo",
+  "steps": [
+    "reserve",
+    "ship"
+  ],
+  "events": [
+    {
+      "id": "1",
+      "kind": "DONE",
+      "step": "reserve"
+    },
+    {
+      "id": "2",
+      "kind": "FAILED",
+      "step": "ship"
+    }
+  ]
+}
