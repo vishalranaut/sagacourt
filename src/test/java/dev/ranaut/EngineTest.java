@@ -45,4 +45,19 @@ class EngineTest {
         IllegalArgumentException.class,
         () -> engine.evaluate(new Engine.Request("s", steps, List.of(b))));
   }
+
+  @Test
+  void requireReverseOrderAcrossCompensationRetries() {
+    var steps = List.of("hold", "charge", "ship");
+    var hold = new Engine.Event("1", "DONE", "hold");
+    var charge = new Engine.Event("2", "DONE", "charge");
+    var fail = new Engine.Event("3", "FAILED", "ship");
+    var refund = new Engine.Event("4", "UNDONE", "charge");
+    var release = new Engine.Event("5", "UNDONE", "hold");
+    var wrong = new Engine.Request("s", steps, List.of(hold, charge, fail, release));
+    assertThrows(IllegalArgumentException.class, () -> engine.evaluate(wrong));
+    var retry = new Engine.Request("s", steps, List.of(hold, charge, fail, refund, refund));
+    assertEquals("s:undo:hold", engine.evaluate(retry).command());
+    assertEquals(List.of("hold"), engine.evaluate(retry).remaining());
+  }
 }
